@@ -1,0 +1,995 @@
+<html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tasmania: Wilderness, Heritage &amp; Cultural Tourism</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&amp;family=Raleway:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+    <!-- GSAP for animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <!-- Leaflet.js for interactive map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        :root {
+            --primary-color: #1a5e38;
+            --secondary-color: #3a7c5f;
+            --accent-color: #d4a574;
+            --light-color: #f5f5f5;
+            --dark-color: #2c3e50;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            font-family: 'Raleway', sans-serif;
+            color: #333;
+            background-color: #f9f9f9;
+        }
+        
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Playfair Display', serif;
+        }
+        
+        .hero-section {
+            position: relative;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('https://p26-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1038265634710224968~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1792900333&x-signature=jEAQRMpVzHVEGCvhycrbtM8QuGk%3D');
+            background-size: cover;
+            background-position: center;
+            z-index: -1;
+        }
+        
+        .section-title {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 2rem;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 60px;
+            height: 3px;
+            background-color: var(--accent-color);
+        }
+        
+        .card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: var(--accent-color);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+            transition: background-color 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+        }
+        
+        .btn-outline {
+            border: 1px solid var(--primary-color);
+            color: var(--primary-color);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        
+        .btn-outline:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .stat-card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .impact-card {
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .impact-card.negative {
+            border-left: 4px solid #e74c3c;
+        }
+        
+        #map {
+            height: 500px;
+            width: 100%;
+            border-radius: 8px;
+        }
+        
+        .gallery-img {
+            transition: transform 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .gallery-img:hover {
+            transform: scale(1.05);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            max-width: 80%;
+            max-height: 80%;
+        }
+        
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: white;
+            font-size: 30px;
+            cursor: pointer;
+        }
+        
+        /* Animated background */
+        .animated-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.1;
+        }
+        
+        .wave {
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: url('data:image/svg+xml;utf8,<svg viewBox="0 0 1440 320" xmlns="http://www.w3.org/2000/svg"><path fill="%231a5e38" fill-opacity="1" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,122.7C672,117,768,139,864,149.3C960,160,1056,160,1152,138.7C1248,117,1344,75,1392,53.3L1440,32L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>');
+            background-size: 100% 100%;
+            animation: wave 15s linear infinite;
+        }
+        
+        @keyframes wave {
+            0% {
+                transform: translateX(0) translateY(0);
+            }
+            100% {
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .hero-content h1 {
+                font-size: 2.5rem;
+            }
+            
+            .section-title {
+                font-size: 1.8rem;
+            }
+            
+            #map {
+                height: 300px;
+            }
+        }
+        
+        /* Dark mode toggle */
+        .dark-mode {
+            background-color: #1a1a1a;
+            color: #f5f5f5;
+        }
+        
+        .dark-mode .card,
+        .dark-mode .stat-card,
+        .dark-mode .bg-white {
+            background-color: #2a2a2a;
+            color: #f5f5f5;
+        }
+        
+        .dark-mode .text-gray-700 {
+            color: #d1d1d1;
+        }
+        
+        .dark-mode .border-gray-200 {
+            border-color: #444;
+        }
+        
+        .dark-mode-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 100;
+            background-color: var(--primary-color);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            transition: background-color 0.3s ease;
+        }
+        
+        .dark-mode-toggle:hover {
+            background-color: var(--secondary-color);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="bg-white shadow-md fixed w-full z-50 transition-all duration-300" id="navbar">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex justify-between items-center">
+                <a href="#" class="text-2xl font-bold text-green-800">
+                    <i class="fas fa-leaf mr-2"></i>Tasmania
+                </a>
+                
+                <div class="hidden md:flex space-x-8">
+                    <a href="#introduction" class="nav-link text-gray-700 hover:text-green-800">Introduction</a>
+                    <a href="#culture" class="nav-link text-gray-700 hover:text-green-800">Culture</a>
+                    <a href="#tourism" class="nav-link text-gray-700 hover:text-green-800">Tourism</a>
+                    <a href="#attractions" class="nav-link text-gray-700 hover:text-green-800">Attractions</a>
+                    <a href="#impacts" class="nav-link text-gray-700 hover:text-green-800">Impacts</a>
+                </div>
+                
+                <div class="md:hidden">
+                    <button id="menu-toggle" class="text-gray-700 focus:outline-none">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Mobile menu -->
+            <div id="mobile-menu" class="md:hidden hidden pt-4 pb-2">
+                <a href="#introduction" class="block py-2 text-gray-700 hover:text-green-800">Introduction</a>
+                <a href="#culture" class="block py-2 text-gray-700 hover:text-green-800">Culture</a>
+                <a href="#tourism" class="block py-2 text-gray-700 hover:text-green-800">Tourism</a>
+                <a href="#attractions" class="block py-2 text-gray-700 hover:text-green-800">Attractions</a>
+                <a href="#impacts" class="block py-2 text-gray-700 hover:text-green-800">Impacts</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section flex items-center justify-center">
+        <div class="hero-bg"></div>
+        <div class="container mx-auto px-4 text-center">
+            <div class="hero-content text-white">
+                <h1 class="text-5xl md:text-6xl font-bold mb-4" id="hero-title">Tasmania</h1>
+                <p class="text-2xl md:text-3xl mb-8" id="hero-subtitle">Wilderness, Heritage &amp; Cultural Tourism</p>
+                <a href="#introduction" class="btn-primary px-8 py-3 rounded-full text-lg font-medium" id="hero-btn">Explore</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Introduction Section -->
+    <section id="introduction" class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="section-title text-3xl md:text-4xl font-bold">Introduction to Tasmania</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                <div class="animated-content">
+                    <p class="mb-6 text-gray-700">Separated from mainland Australia by the Bass Strait, Tasmania is an island state with a unique identity and natural beauty. With a land area of 68,401 km², it is Australia's smallest state but boasts an incredible diversity of landscapes and ecosystems.</p>
+                    
+                    <h3 class="text-2xl font-semibold mb-4 text-green-800">Geography &amp; Climate</h3>
+                    <p class="mb-6 text-gray-700">Tasmania features a temperate maritime climate with four distinct seasons. The island is characterized by its mountainous central highlands, ancient rainforests, and dramatic coastlines. Over 23% of the land area is protected within the Tasmanian Wilderness World Heritage Area, one of the last intact temperate rainforest ecosystems on Earth.</p>
+                    
+                    <h3 class="text-2xl font-semibold mb-4 text-green-800">History</h3>
+                    <p class="mb-6 text-gray-700">The Palawa people (Tasmanian Aboriginals) have inhabited the island for over 40,000 years. British colonization began in 1803, with the establishment of a penal colony. This complex history has shaped Tasmania's cultural landscape, creating a unique blend of Aboriginal and European heritage.</p>
+                </div>
+                
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-4 animated-content">
+                    <div class="overflow-hidden rounded-lg">
+                        <img src="https://p26-doubao-search-sign.byteimg.com/labis/b1b5ea2997f009b919538f3d80d4e731~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&amp;x-expires=1792915241&amp;x-signature=8cYuu0miAFAI4cyu8QYFM%2FBVPfU%3D" alt="Tasmanian Landscape" class="w-full h-64 object-cover gallery-img">
+                    </div>
+                    <div class="overflow-hidden rounded-lg">
+                        <img src="https://p26-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1988893406648598536~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&amp;x-expires=1792915241&amp;x-signature=XLFVUWylUHT5GnDJ46B44ey3nW4%3D" alt="Cradle Mountain" class="w-full h-64 object-cover gallery-img">
+                    </div>
+                    <div class="overflow-hidden rounded-lg">
+                        <img src="https://p26-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/899677829032050797~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&amp;x-expires=1792915241&amp;x-signature=KGkcJj%2BhiD0mQfuOS81c4VcvIhg%3D" alt="Wineglass Bay" class="w-full h-64 object-cover gallery-img">
+                    </div>
+                    <div class="overflow-hidden rounded-lg">
+                        <img src="https://p11-doubao-search-sign.byteimg.com/labis/image/bb75530b10958da3709d5f8c4d1af533~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&amp;x-expires=1792915241&amp;x-signature=iwdqjqxyLFe9mUmG%2B5l7bwJBBw0%3D" alt="Cradle Mountain Lake" class="w-full h-64 object-cover gallery-img">
+                    </div>
+                    <div class="overflow-hidden rounded-lg">
+                        <img src="https://p11-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/381088153267994629~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&amp;x-expires=1792915241&amp;x-signature=24%2FJnq88tpTl4RkyN6cE0rx%2FiCs%3D" alt="Wineglass Bay View" class="w-full h-64 object-cover gallery-img">
+                    </div>
+                    <div class="overflow-hidden rounded-lg">
+                        <img src="https://p26-doubao-search-sign.byteimg.com/labis/04a0868bba71cf1e9dde3b0844dfcd4d~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&amp;x-expires=1792915241&amp;x-signature=%2Fo4xbxmQGZ%2BRfCVJxh1YQdBSRMQ%3D" alt="Tasmanian Coast" class="w-full h-64 object-cover gallery-img">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8 animated-content">
+                <div class="bg-white p-6 rounded-lg shadow-md stat-card">
+                    <div class="text-4xl text-green-800 mb-4">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Demographics</h3>
+                    <p class="text-gray-700">573,000 residents with English as the main language. The population includes descendants of the Palawa people, European settlers, and more recent immigrants.</p>
+                </div>
+                
+                <div class="bg-white p-6 rounded-lg shadow-md stat-card">
+                    <div class="text-4xl text-green-800 mb-4">
+                        <i class="fas fa-leaf"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Environment</h3>
+                    <p class="text-gray-700">Home to one of the world's last intact temperate rainforest ecosystems with 40% of species endemic to Tasmania. The island faces challenges including summer bushfire risk and climate change impacts.</p>
+                </div>
+                
+                <div class="bg-white p-6 rounded-lg shadow-md stat-card">
+                    <div class="text-4xl text-green-800 mb-4">
+                        <i class="fas fa-balance-scale"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Social System</h3>
+                    <p class="text-gray-700">Progressive environmental policies with 12% of land returned to Palawa people via the 2023 Aboriginal Land Rights Act. Tasmania has an 8.7% gender pay gap, below the Australian national average.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Culture Section -->
+    <section id="culture" class="py-20 bg-gray-50 relative overflow-hidden">
+        <div class="animated-bg">
+            <div class="wave"></div>
+        </div>
+        
+        <div class="container mx-auto px-4 relative z-10">
+            <h2 class="section-title text-3xl md:text-4xl font-bold">Cultural Description</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center mb-16">
+                <div class="animated-content">
+                    <h3 class="text-2xl font-semibold mb-4 text-green-800">Core Cultural Values</h3>
+                    <ul class="list-disc pl-6 mb-6 space-y-2 text-gray-700">
+                        <li><span class="font-medium">Individualism &amp; Egalitarianism:</span> Low power distance with equality and informality taking precedence over hierarchy.</li>
+                        <li><span class="font-medium">Low-Context Communication:</span> Direct, open, and explicit communication with minimal reliance on non-verbal cues.</li>
+                        <li><span class="font-medium">Monochronic but Relaxed Rhythm:</span> Valuing punctuality while embracing a leisurely outdoor lifestyle.</li>
+                        <li><span class="font-medium">Work-for-Life Philosophy:</span> Prioritizing leisure, connection with nature, mateship, and quality of life.</li>
+                        <li><span class="font-medium">Aboriginal Cultural Core:</span> Centered on connection to the land, ancestral heritage, self-determination, and ecological harmony.</li>
+                    </ul>
+                </div>
+                
+                <div class="animated-content">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <img src="https://p26-doubao-search-sign.byteimg.com/isp-i18n-media/img/bae3fd63dda732f6ea201dfa60a2c1ae~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&amp;x-expires=1792900358&amp;x-signature=UnhxJKv4hlZ3%2FZ3r5xn5tkVzWhI%3D" alt="Aboriginal Dot Painting" class="w-full rounded-lg shadow-lg gallery-img">
+                            <p class="text-sm text-center mt-2 text-gray-600">Traditional Aboriginal dot painting, an important cultural art form</p>
+                        </div>
+                        <div>
+                            <img src="https://p26-doubao-search-sign.byteimg.com/isp-i18n-media/img/877d48242548159454fd74bba2027b7e~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&amp;x-expires=1792912219&amp;x-signature=lzbVTDBbj0zRhB0yc8zcCv%2BhS0E%3D" alt="Tiagarra Aboriginal Culture Centre" class="w-full rounded-lg shadow-lg gallery-img">
+                            <p class="text-sm text-center mt-2 text-gray-600">Tiagarra Aboriginal Culture Centre and Museum in Tasmania</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+                <div class="bg-white p-6 rounded-lg shadow-md card animated-content">
+                    <div class="text-3xl text-green-800 mb-4">
+                        <i class="fas fa-palette"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Art</h3>
+                    <p class="text-gray-700">Traditional Palawa dot painting, rock art, shell jewelry, and natural-dye textiles reflect the deep connection to land and cultural heritage.</p>
+                </div>
+                
+                <div class="bg-white p-6 rounded-lg shadow-md card animated-content">
+                    <div class="text-3xl text-green-800 mb-4">
+                        <i class="fas fa-utensils"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Cuisine</h3>
+                    <p class="text-gray-700">Sustainable seafood (salmon, abalone), cool-climate wines, single-malt whisky, and leatherwood honey showcase Tasmania's rich culinary heritage.</p>
+                </div>
+                
+                <div class="bg-white p-6 rounded-lg shadow-md card animated-content">
+                    <div class="text-3xl text-green-800 mb-4">
+                        <i class="fas fa-language"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Language</h3>
+                    <p class="text-gray-700">Palawa kani, a reconstructed Aboriginal language, has seen a revival with over 200 fluent speakers and is now taught in primary schools.</p>
+                </div>
+            </div>
+            
+            <div class="bg-white p-8 rounded-lg shadow-md animated-content">
+                <h3 class="text-2xl font-semibold mb-4 text-green-800">Impact on Tourist Behavior</h3>
+                <p class="mb-4 text-gray-700">85% of tourists visiting Tasmania come from Western individualistic cultures, with motivations including hedonism, novelty-seeking, adventure, self-actualization, and nature immersion.</p>
+                <p class="mb-4 text-gray-700">Visitors strongly prefer independent travel, flexible itineraries, and highly autonomous experiences over organized group tours.</p>
+                <p class="text-gray-700">Service expectations include efficiency, transparency, personal space, and respect for privacy, aligning with Tasmania's cultural values.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tourism Development Section -->
+    <section id="tourism" class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="section-title text-3xl md:text-4xl font-bold">Tourism Development Level</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center mb-16">
+                <div class="animated-content">
+                    <h3 class="text-2xl font-semibold mb-4 text-green-800">Key Statistics</h3>
+                    <div class="grid grid-cols-2 gap-6">
+                        <div class="bg-white p-4 rounded-lg shadow-md stat-card">
+                            <p class="text-sm text-gray-600">Annual Visitors</p>
+                            <p class="text-3xl font-bold text-green-800">1.386M</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-lg shadow-md stat-card">
+                            <p class="text-sm text-gray-600">Total Expenditure</p>
+                            <p class="text-3xl font-bold text-green-800">$3.71B</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-lg shadow-md stat-card">
+                            <p class="text-sm text-gray-600">Avg. Length of Stay</p>
+                            <p class="text-3xl font-bold text-green-800">9.5 nights</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-lg shadow-md stat-card">
+                            <p class="text-sm text-gray-600">GDP Contribution</p>
+                            <p class="text-3xl font-bold text-green-800">12.3%</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-lg shadow-md stat-card">
+                            <p class="text-sm text-gray-600">Direct Tourism Jobs</p>
+                            <p class="text-3xl font-bold text-green-800">35,200</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-lg shadow-md stat-card">
+                            <p class="text-sm text-gray-600">Employment %</p>
+                            <p class="text-3xl font-bold text-green-800">11.8%</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="animated-content">
+                    <h3 class="text-2xl font-semibold mb-4 text-green-800">Tourist Profile</h3>
+                    <div class="bg-white p-6 rounded-lg shadow-md">
+                        <div class="mb-6">
+                            <h4 class="font-medium mb-2">Age Distribution</h4>
+                            <div class="w-full bg-gray-200 rounded-full h-4">
+                                <div class="bg-green-800 h-4 rounded-full" style="width: 40%"></div>
+                            </div>
+                            <div class="flex justify-between mt-1 text-sm text-gray-600">
+                                <span>18-35: 25%</span>
+                                <span>36-44: 20%</span>
+                                <span>45-64: 40%</span>
+                                <span>65+: 15%</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <h4 class="font-medium mb-2">Accommodation Preferences</h4>
+                            <div class="w-full bg-gray-200 rounded-full h-4">
+                                <div class="bg-green-800 h-4 rounded-full" style="width: 35%"></div>
+                            </div>
+                            <div class="flex justify-between mt-1 text-sm text-gray-600">
+                                <span>Boutique Stays: 35%</span>
+                                <span>Campsites: 25%</span>
+                                <span>National Park Lodges: 20%</span>
+                                <span>Hotels: 20%</span>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <h4 class="font-medium mb-2">Top Activities</h4>
+                            <ul class="list-disc pl-6 space-y-1 text-gray-700">
+                                <li>Bushwalking/hiking</li>
+                                <li>Wildlife watching (wombats, Tasmanian devils)</li>
+                                <li>Penal heritage tours</li>
+                                <li>Food and wine experiences</li>
+                                <li>Scenic drives</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="animated-content">
+                <h3 class="text-2xl font-semibold mb-6 text-green-800">Map of Tasmania</h3>
+                <div class="relative">
+                    <img src="https://p11-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/2ec1dd7b7a584f7b88d17134b7502559~tplv-a9rns2rl98-image.image?lk3s=8e244e95&amp;rcl=2026042816513972022CEB5DEFD654ADEE&amp;rrcfp=e75484ac&amp;x-expires=1777971099&amp;x-signature=SS4zhciflFD8vXm1mLXjrJOfALQ%3D" alt="Tasmania Map" class="w-full h-auto shadow-lg rounded-lg">
+                    <div class="absolute top-4 right-4 bg-white p-2 rounded-lg shadow-md">
+                        <p class="text-sm font-medium">Key Tourist Areas:</p>
+                        <ul class="text-xs space-y-1">
+                            <li><span class="font-bold">●</span> Cradle Mountain (NW)</li>
+                            <li><span class="font-bold">●</span> Freycinet Peninsula (E)</li>
+                            <li><span class="font-bold">●</span> Port Arthur (SE)</li>
+                            <li><span class="font-bold">●</span> Hobart (S)</li>
+                            <li><span class="font-bold">●</span> Launceston (N)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Attractions Section -->
+    <section id="attractions" class="py-20 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <h2 class="section-title text-3xl md:text-4xl font-bold">Top Attractions &amp; Cultural Ceremonies</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
+                <div class="bg-white rounded-lg overflow-hidden shadow-md card animated-content">
+                    <img src="https://p11-doubao-search-sign.byteimg.com/isp-i18n-media/img/cee5735670f91a21011de28f06566169~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&amp;x-expires=1792900333&amp;x-signature=OkP2op6dRhj17BVPXCJSp3uffkU%3D" alt="Cradle Mountain" class="w-full h-64 object-cover gallery-img">
+                    <div class="p-6">
+                        <h3 class="text-2xl font-semibold mb-2">Cradle Mountain-Lake St Clair National Park</h3>
+                        <p class="text-gray-700 mb-4">World-famous wilderness hiking destination and core of the Tasmanian Wilderness World Heritage Area. Home to the iconic 6-day Overland Track.</p>
+
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-lg overflow-hidden shadow-md card animated-content">
+                    <img src="https://p11-doubao-search-sign.byteimg.com/isp-i18n-media/img/1bef6e17233ddfa97b3945a11bff3a2e~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&amp;x-expires=1792900333&amp;x-signature=zb7frvUj1yOR7VKRH8b5lxylgq4%3D" alt="Wineglass Bay" class="w-full h-64 object-cover gallery-img">
+                    <div class="p-6">
+                        <h3 class="text-2xl font-semibold mb-2">Freycinet National Park &amp; Wineglass Bay</h3>
+                        <p class="text-gray-700 mb-4">Iconic crescent-shaped white-sand beach ranked among the world's top 10 beaches. Popular for coastal hiking and wildlife encounters.</p>
+
+                    </div>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
+                <div class="bg-white rounded-lg overflow-hidden shadow-md card animated-content">
+                    <img src="https://p11-doubao-search-sign.byteimg.com/isp-i18n-media/img/2ff916a34667129b31baa0c292353673~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&amp;x-expires=1792900333&amp;x-signature=Hdftjpm6W0KP26PhiZw%2FAmtI%2Fe0%3D" alt="Port Arthur" class="w-full h-64 object-cover gallery-img">
+                    <div class="p-6">
+                        <h3 class="text-2xl font-semibold mb-2">Port Arthur Historic Site</h3>
+                        <p class="text-gray-700 mb-4">Australia's best-preserved 19th-century penal colony and UNESCO World Heritage Site. Offers immersive living history reenactments.</p>
+
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-lg overflow-hidden shadow-md card animated-content">
+                    <img src="https://p3-doubao-search-sign.byteimg.com/labis/image/2692bba15009d136b2425459827167c9~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&amp;x-expires=1792912219&amp;x-signature=FQff2VIFOLEo4mm25lZNSr8Nxtw%3D" alt="Tasmanian Wombat" class="w-full h-64 object-cover gallery-img">
+                    <div class="p-6">
+                        <h3 class="text-2xl font-semibold mb-2">Tasmanian Wildlife</h3>
+                        <p class="text-gray-700 mb-4">Home to unique species found nowhere else on Earth, including the iconic Tasmanian devil, wombats, and the extinct Tasmanian tiger (last known individual died in 1936).</p>
+
+                    </div>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
+                <div class="bg-white rounded-lg overflow-hidden shadow-md card animated-content">
+                    <img src="https://p26-doubao-search-sign.byteimg.com/isp-i18n-media/img/1975f5b354643fc032011543a3ce7dd7~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&amp;x-expires=1792912475&amp;x-signature=vnvkrptnz%2BFQJWPT%2F2BS2H5Vzz0%3D" alt="Tasman Peninsula Coast" class="w-full h-64 object-cover gallery-img">
+                    <div class="p-6">
+                        <h3 class="text-2xl font-semibold mb-2">Tasman Peninsula</h3>
+                        <p class="text-gray-700 mb-4">Dramatic coastal landscapes with towering sea cliffs, unique rock formations, and historic sites including the famous Port Arthur penal colony.</p>
+
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-lg overflow-hidden shadow-md card animated-content">
+                    <img src="https://p11-doubao-search-sign.byteimg.com/isp-i18n-media/image/cfaef4aa6bdfc8199d7d8a6425b94e9f~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&amp;x-expires=1792912475&amp;x-signature=HPfWj0RmW40dQnC6ZcKcoUY%2BCoE%3D" alt="Cataract Gorge" class="w-full h-64 object-cover gallery-img">
+                    <div class="p-6">
+                        <h3 class="text-2xl font-semibold mb-2">Cataract Gorge</h3>
+                        <p class="text-gray-700 mb-4">A natural wonder located just minutes from Launceston's city center, featuring dramatic cliffs, walking trails, a chairlift, and beautiful gardens.</p>
+
+                    </div>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
+                <div class="bg-white rounded-lg overflow-hidden shadow-md card animated-content">
+                    <img src="https://p26-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1052933987508420618~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&amp;x-expires=1792912475&amp;x-signature=J7b0M8xk2Lo8rh8uuErUWuaMpQo%3D" alt="Lavender Farm" class="w-full h-64 object-cover gallery-img">
+                    <div class="p-6">
+                        <h3 class="text-2xl font-semibold mb-2">Tasmanian Lavender Farms</h3>
+                        <p class="text-gray-700 mb-4">Beautiful lavender farms producing some of the world's finest lavender products, with stunning purple fields that bloom in summer.</p>
+
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-lg overflow-hidden shadow-md card animated-content">
+                    <img src="https://p11-doubao-search-sign.byteimg.com/isp-i18n-media/image/c0bdc557d1f8b401a4e86f88b4951227~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&amp;x-expires=1792912475&amp;x-signature=kNYPRdb6KItTFsu58AL0IG3nb80%3D" alt="Bruny Island Lighthouse" class="w-full h-64 object-cover gallery-img">
+                    <div class="p-6">
+                        <h3 class="text-2xl font-semibold mb-2">Bruny Island</h3>
+                        <p class="text-gray-700 mb-4">A beautiful island off Tasmania's southeast coast known for its pristine beaches, unique wildlife, and the historic Cape Bruny Lighthouse.</p>
+
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mb-16">
+                <h3 class="text-2xl font-semibold mb-6 text-green-800 animated-content">Cultural Ceremonies &amp; Experiences</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="bg-white rounded-lg overflow-hidden shadow-md card animated-content">
+                        <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/71c17927b5164072bdf657d46b526409~tplv-a9rns2rl98-image.image?lk3s=8e244e95&amp;rcl=202604281715287DB343A59436ED565857&amp;rrcfp=03245832&amp;x-expires=1777972532&amp;x-signature=hUbDIfleujuDH4K04DzZo7zENJA%3D" alt="Palawa Welcome Ceremony" class="w-full h-48 object-cover gallery-img">
+                        <div class="p-6">
+                            <h4 class="text-xl font-semibold mb-2">Palawa Welcome Ceremony</h4>
+                            <p class="text-gray-700 mb-4">Led by Aboriginal elders, this traditional welcome ceremony offers visitors a deeper understanding of Palawa customs and spiritual beliefs.</p>
+
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-lg overflow-hidden shadow-md card animated-content">
+                        <img src="https://p11-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/2127488659762315276~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&amp;x-expires=1792919040&amp;x-signature=7Sa%2BtfiRhBtSCUSu8BxFvSCt5Yg%3D" alt="Smoking Ceremony" class="w-full h-48 object-cover gallery-img">
+                        <div class="p-6">
+                            <h4 class="text-xl font-semibold mb-2">Smoking Ceremony</h4>
+                            <p class="text-gray-700 mb-4">A sacred cleansing ritual using native plants to purify and protect, creating a spiritual connection to the land and ancestors.</p>
+
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-lg overflow-hidden shadow-md card animated-content">
+                        <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/4e403d3d34ef4b168e8aa5be05e18ea7~tplv-a9rns2rl98-image.image?lk3s=8e244e95&amp;rcl=20260428171553CBBCA139B0B269E26B6A&amp;rrcfp=03245832&amp;x-expires=1777972558&amp;x-signature=3HVFtMhGCpttBpM%2B4fDl8MqbDI0%3D" alt="Traditional Dance Performance" class="w-full h-48 object-cover gallery-img">
+                        <div class="p-6">
+                            <h4 class="text-xl font-semibold mb-2">Traditional Dance Performance</h4>
+                            <p class="text-gray-700 mb-4">Experience the power and beauty of traditional Aboriginal dance, telling stories of creation and connection to country.</p>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mb-16">
+                <h3 class="text-2xl font-semibold mb-6 text-green-800 animated-content">Colonial &amp; Historical Experiences</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="bg-white rounded-lg overflow-hidden shadow-md card animated-content">
+                        <img src="https://p11-doubao-search-sign.byteimg.com/isp-i18n-media/img/2ff916a34667129b31baa0c292353673~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&amp;x-expires=1792900333&amp;x-signature=Hdftjpm6W0KP26PhiZw%2FAmtI%2Fe0%3D" alt="Colonial Costume Living History" class="w-full h-48 object-cover gallery-img">
+                        <div class="p-6">
+                            <h4 class="text-xl font-semibold mb-2">Colonial Costume Living History</h4>
+                            <p class="text-gray-700 mb-4">At heritage sites like Port Arthur, visitors can experience immersive reenactments of colonial life, providing insight into Tasmania's European settlement history.</p>
+    
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-lg overflow-hidden shadow-md card animated-content">
+                        <img src="https://p26-doubao-search-sign.byteimg.com/isp-i18n-media/img/bae3fd63dda732f6ea201dfa60a2c1ae~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&amp;x-expires=1792900358&amp;x-signature=UnhxJKv4hlZ3%2FZ3r5xn5tkVzWhI%3D" alt="Aboriginal Rock Art Interpretation" class="w-full h-48 object-cover gallery-img">
+                        <div class="p-6">
+                            <h4 class="text-xl font-semibold mb-2">Aboriginal Rock Art Interpretation</h4>
+                            <p class="text-gray-700 mb-4">Guided tours explain the significance of ancient rock art sites and traditional storytelling, connecting visitors to Tasmania's rich Aboriginal heritage.</p>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div>
+                <h3 class="text-2xl font-semibold mb-6 text-green-800 animated-content">Seasonal Events</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="bg-white rounded-lg overflow-hidden shadow-md card animated-content">
+                        <div class="p-6">
+                            <div class="flex items-center mb-4">
+                                <i class="fas fa-moon text-green-800 mr-3 text-2xl"></i>
+                                <h4 class="text-xl font-semibold">Dark Mofo Winter Festival (June)</h4>
+                            </div>
+                            <p class="text-gray-700 mb-4">A winter solstice festival featuring large-scale public art, music, food, and light installations that celebrate the dark winter months.</p>
+
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-lg overflow-hidden shadow-md card animated-content">
+                        <div class="p-6">
+                            <div class="flex items-center mb-4">
+                                <i class="fas fa-utensils text-green-800 mr-3 text-2xl"></i>
+                                <h4 class="text-xl font-semibold">Taste of Tasmania Food Festival (January)</h4>
+                            </div>
+                            <p class="text-gray-700 mb-4">Hobart's waterfront comes alive with this celebration of Tasmanian food and wine, featuring local producers, chefs, and entertainers.</p>
+
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-lg overflow-hidden shadow-md card animated-content">
+                        <div class="p-6">
+                            <div class="flex items-center mb-4">
+                                <i class="fas fa-leaf text-green-800 mr-3 text-2xl"></i>
+                                <h4 class="text-xl font-semibold">Table Cape Tulip Festival (November)</h4>
+                            </div>
+                            <p class="text-gray-700 mb-4">A vibrant display of over a million tulips in bloom, showcasing Tasmania's agricultural beauty and Dutch heritage influences.</p>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Impacts Section -->
+    <section id="impacts" class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="section-title text-3xl md:text-4xl font-bold">Tourism Impacts on Culture</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                <div class="animated-content">
+                    <h3 class="text-2xl font-semibold mb-6 text-green-800 flex items-center">
+                        <i class="fas fa-plus-circle text-green-600 mr-3"></i>
+                        Positive Impacts
+                    </h3>
+                    
+                    <div class="space-y-6">
+                        <div class="bg-white p-6 rounded-lg shadow-md impact-card">
+                            <h4 class="font-semibold mb-2">Revitalized Palawa Culture</h4>
+                            <p class="text-gray-700">AUD 120 million annual indigenous cultural industry supports 2,000 Aboriginal jobs, creating economic incentives for cultural preservation.</p>
+                        </div>
+                        
+                        <div class="bg-white p-6 rounded-lg shadow-md impact-card">
+                            <h4 class="font-semibold mb-2">Protected Heritage</h4>
+                            <p class="text-gray-700">Tourism-generated conservation funding has helped preserve both colonial and natural heritage sites across Tasmania.</p>
+                        </div>
+                        
+                        <div class="bg-white p-6 rounded-lg shadow-md impact-card">
+                            <h4 class="font-semibold mb-2">Strengthened Local Pride</h4>
+                            <p class="text-gray-700">Increased recognition of Tasmania's unique wilderness values has fostered community pride and support for sustainable development.</p>
+                        </div>
+                        
+                        <div class="bg-white p-6 rounded-lg shadow-md impact-card">
+                            <h4 class="font-semibold mb-2">Creative Industries Growth</h4>
+                            <p class="text-gray-700">Tourism has supported the growth of local arts, crafts, food, and creative industries, providing new economic opportunities.</p>
+                        </div>
+                        
+                        <div class="bg-white p-6 rounded-lg shadow-md impact-card">
+                            <h4 class="font-semibold mb-2">Cross-Cultural Understanding</h4>
+                            <p class="text-gray-700">Tourism has promoted greater understanding and appreciation between tourists and Aboriginal communities.</p>
+                        </div>
+                        
+                        <div class="bg-white p-6 rounded-lg shadow-md impact-card">
+                            <h4 class="font-semibold mb-2">Improved Infrastructure</h4>
+                            <p class="text-gray-700">Tourism revenue has funded improved trails, visitor centers, and regional transportation networks, benefiting both visitors and locals.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="animated-content">
+                    <h3 class="text-2xl font-semibold mb-6 text-red-800 flex items-center">
+                        <i class="fas fa-minus-circle text-red-600 mr-3"></i>
+                        Negative Impacts
+                    </h3>
+                    
+                    <div class="space-y-6">
+                        <div class="bg-white p-6 rounded-lg shadow-md impact-card negative">
+                            <h4 class="font-semibold mb-2">Commercialization of Culture</h4>
+                            <p class="text-gray-700">Some traditional ceremonies have been reduced to short "performances" for tourists, risking cultural oversimplification.</p>
+                        </div>
+                        
+                        <div class="bg-white p-6 rounded-lg shadow-md impact-card negative">
+                            <h4 class="font-semibold mb-2">Seasonal Overcrowding</h4>
+                            <p class="text-gray-700">Popular sites like Wineglass Bay and Cradle Mountain face ecological pressure from seasonal overcrowding.</p>
+                        </div>
+                        
+                        <div class="bg-white p-6 rounded-lg shadow-md impact-card negative">
+                            <h4 class="font-semibold mb-2">Disrupted Community Life</h4>
+                            <p class="text-gray-700">Tourism-dependent towns have experienced disruption to traditional social rhythms and community cohesion.</p>
+                        </div>
+                        
+                        <div class="bg-white p-6 rounded-lg shadow-md impact-card negative">
+                            <h4 class="font-semibold mb-2">Cultural Homogenization</h4>
+                            <p class="text-gray-700">Some local businesses cater exclusively to mainstream tourist expectations, diluting authentic cultural experiences.</p>
+                        </div>
+                        
+                        <div class="bg-white p-6 rounded-lg shadow-md impact-card negative">
+                            <h4 class="font-semibold mb-2">Unequal Economic Benefits</h4>
+                            <p class="text-gray-700">78% increase in housing prices in tourist hotspots over 10 years has led to social displacement of local residents.</p>
+                        </div>
+                        
+                        <div class="bg-white p-6 rounded-lg shadow-md impact-card negative">
+                            <h4 class="font-semibold mb-2">Economic Vulnerability</h4>
+                            <p class="text-gray-700">Over-reliance on tourism makes the local economy vulnerable to global shocks and industry fluctuations.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-16 bg-gray-50 p-8 rounded-lg shadow-md animated-content">
+                <h3 class="text-2xl font-semibold mb-6 text-green-800">Balancing Tourism and Cultural Preservation</h3>
+                <p class="text-gray-700 mb-4">Tasmania faces the ongoing challenge of maximizing tourism benefits while minimizing negative cultural impacts. Key strategies include:</p>
+                <ul class="list-disc pl-6 space-y-2 text-gray-700">
+                    <li>Implementing carrying capacity limits at sensitive sites</li>
+                    <li>Developing culturally appropriate tourism experiences in consultation with Aboriginal communities</li>
+                    <li>Promoting off-season visitation to reduce pressure on popular destinations</li>
+                    <li>Investing tourism revenue back into cultural preservation and community development</li>
+                    <li>Educating tourists about Tasmanian culture and environmental conservation</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-green-900 text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div>
+                    <h3 class="text-xl font-semibold mb-4">Tasmania Tourism</h3>
+                    <p class="mb-4">Discover the unique wilderness, heritage, and cultural experiences that make Tasmania one of the world's most special destinations.</p>
+
+                </div>
+                
+                <div>
+                    <h3 class="text-xl font-semibold mb-4">Group ONE</h3>
+                    <ul class="space-y-2">
+                        <li><a href="https://www.tourismtasmania.com.au" target="_blank" class="hover:text-green-300">0774076, Jiale Gao</a></li>
+                        <li><a href="https://www.parks.tas.gov.au" target="_blank" class="hover:text-green-300">0774079, Yujin Liu</a></li>
+                        <li><a href="https://www.portarthur.org.au" target="_blank" class="hover:text-green-300">0774149, Zheng Zhu</a></li>
+                        <li><a href="https://www.aboriginalheritage.tas.gov.au" target="_blank" class="hover:text-green-300"></a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="text-xl font-semibold mb-4">References</h3>
+                    <ul class="space-y-2 text-sm">
+                        <li>Australian Bureau of Statistics, 2023</li>
+                        <li>Tourism Tasmania, 2025</li>
+                        <li>Reisinger, 2021</li>
+                        <li>Price, 2018</li>
+                        <li>UNESCO World Heritage Centre</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-green-800 mt-8 pt-8 text-center text-sm">
+                <p>© 2026 CalebShare. All rights reserved.</p>
+                <p class="mt-2">
+                    <a href="https://calebshare.xyz" target="_blank" class="text-accent-500 hover:text-accent-400 transition-colors duration-300 font-medium">
+                        Visit calebshare.xyz
+                    </a>
+                </p>
+                <p class="mt-2">This website is for informational purposes only and does not represent official Tasmanian tourism information.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Image Modal -->
+    <div id="imageModal" class="modal">
+        <span class="modal-close">×</span>
+        <img class="modal-content" id="modalImg">
+    </div>
+
+    <!-- Dark Mode Toggle -->
+
+
+    <script>
+        // Initialize GSAP animations
+        document.addEventListener('DOMContentLoaded', function() {
+            // Hero section animations
+            gsap.to('#hero-title', {opacity: 1, y: -20, duration: 1, delay: 0.5});
+            gsap.to('#hero-subtitle', {opacity: 1, y: -20, duration: 1, delay: 0.8});
+            gsap.to('#hero-btn', {opacity: 1, y: -20, duration: 1, delay: 1.1});
+            
+            // Scroll animations
+            gsap.registerPlugin(ScrollTrigger);
+            
+            // Animate content sections
+            const animatedContents = document.querySelectorAll('.animated-content');
+            animatedContents.forEach(content => {
+                gsap.from(content, {
+                    scrollTrigger: {
+                        trigger: content,
+                        start: "top 80%",
+                        toggleActions: "play none none none"
+                    },
+                    opacity: 0,
+                    y: 50,
+                    duration: 0.8
+                });
+            });
+            
+            // Navbar scroll effect
+            window.addEventListener('scroll', function() {
+                const navbar = document.getElementById('navbar');
+                if (window.scrollY > 50) {
+                    navbar.classList.add('py-2');
+                    navbar.classList.remove('py-3');
+                } else {
+                    navbar.classList.add('py-3');
+                    navbar.classList.remove('py-2');
+                }
+            });
+            
+            // Mobile menu toggle
+            const menuToggle = document.getElementById('menu-toggle');
+            const mobileMenu = document.getElementById('mobile-menu');
+            
+            menuToggle.addEventListener('click', function() {
+                mobileMenu.classList.toggle('hidden');
+            });
+            
+            // Image modal functionality
+            const modal = document.getElementById('imageModal');
+            const modalImg = document.getElementById('modalImg');
+            const galleryImages = document.querySelectorAll('.gallery-img');
+            const modalClose = document.getElementsByClassName('modal-close')[0];
+            
+            galleryImages.forEach(img => {
+                img.addEventListener('click', function() {
+                    modal.style.display = 'flex';
+                    modalImg.src = this.src;
+                });
+            });
+            
+            modalClose.addEventListener('click', function() {
+                modal.style.display = 'none';
+            });
+            
+            window.addEventListener('click', function(event) {
+                if (event.target == modal) {
+                    modal.style.display = 'none';
+                }
+            });
+            
+            // Dark mode toggle
+            const darkModeToggle = document.getElementById('darkModeToggle');
+            const body = document.body;
+            
+            darkModeToggle.addEventListener('click', function() {
+                body.classList.toggle('dark-mode');
+                
+                if (body.classList.contains('dark-mode')) {
+                    darkModeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+                } else {
+                    darkModeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+                }
+            });
+            
+
+                        </div>
+                    `;
+                    document.body.appendChild(modal);
+                    document.body.style.overflow = 'hidden';
+                    
+                    // Close modal functionality
+                    const closeBtn = modal.querySelector('.modal-close-btn');
+                    closeBtn.addEventListener('click', function() {
+                        document.body.removeChild(modal);
+                        document.body.style.overflow = '';
+                    });
+                    
+                    modal.addEventListener('click', function(e) {
+                        if (e.target === modal) {
+                            document.body.removeChild(modal);
+                            document.body.style.overflow = '';
+                        }
+                    });
+                });
+            });
+            
+
+        });
+    </script>
+
+</body></html>
